@@ -22,7 +22,7 @@ There are several popular approaches:
 
 ## What We're Implementing
 
-This project includes two fundamental generative models:
+This project includes four fundamental generative models:
 
 ### 1. Generative Adversarial Network (GAN) - `gan.py`
 
@@ -56,6 +56,42 @@ VAEs learn a smooth latent space and can be used for both reconstruction and gen
 - **Loss**: Binary Cross Entropy + KL Divergence
 - **Optimizer**: Adam
 
+### 3. Denoising Diffusion Probabilistic Model (DDPM) - `diffusion.py`
+
+- **Dataset**: Same MNIST dataset
+- **Forward Process**: Gradually adds Gaussian noise over T=1000 timesteps
+- **Reverse Process**: Learns to remove noise step by step to generate images
+- **Denoising Network**: Simplified fully-connected network that predicts noise
+- **Simplified Version**: No time conditioning for educational clarity
+
+Diffusion models work by learning to reverse a gradual noising process.
+
+**Architecture:**
+- **Time Embedding**: Sinusoidal positional encoding for timestep conditioning
+- **U-Net Denoising Network**: Convolutional encoder-decoder with skip connections
+- **Diffusion Steps**: T=1000 timesteps with linear noise schedule
+- **Loss**: Mean squared error between predicted and actual noise
+- **Optimizer**: Adam with low learning rate (0.0001)
+- **Features**: Batch normalization, SiLU activation, max pooling, transposed convolutions
+
+### 4. Normalizing Flow (RealNVP) - `flow.py`
+
+- **Dataset**: Same MNIST dataset
+- **Coupling Layers**: Split input, transform one half using the other half
+- **Affine Transformations**: Scale and shift operations for invertibility
+- **Multiple Flows**: Stack 8 coupling layers for complex transformations
+- **Bijective Mapping**: Exact invertible transformations between data and latent space
+
+Flow-based models provide exact likelihood computation and invertible generation.
+
+**Architecture:**
+- **Coupling Networks**: Neural networks that compute scale/translation parameters
+- **Affine Coupling Layers**: y = x * exp(s) + t with easy Jacobian computation
+- **Base Distribution**: Standard multivariate normal N(0,I)
+- **Flow Layers**: 8 alternating coupling layers for better mixing
+- **Loss**: Negative log likelihood (exact, not approximate)
+- **Optimizer**: Adam
+
 ## How to Run
 
 ### GAN Training:
@@ -69,6 +105,16 @@ VAEs learn a smooth latent space and can be used for both reconstruction and gen
 3. Reconstructed images: `vae_reconstructed_images/`
 4. Generated images: `vae_generated_images/`
 
+### Diffusion Model Training:
+1. Install dependencies: `pip install -r requirements.txt`
+2. Run the diffusion model: `python diffusion.py`
+3. Generated images: `diffusion_generated_images/`
+
+### Flow Model Training:
+1. Install dependencies: `pip install -r requirements.txt`
+2. Run the flow model: `python flow.py`
+3. Generated images: `flow_generated_images/`
+
 ## Expected Results
 
 ### GAN Results:
@@ -80,9 +126,28 @@ After training (may take several minutes on CPU), the generator should produce i
 - VAEs typically produce smoother, more consistent results than basic GANs
 - The latent space interpolation allows for meaningful "walks" between digits
 
+### Diffusion Model Results:
+- **Early Training**: Very noisy, unrecognizable images
+- **Mid Training**: Start to see digit-like structures emerging
+- **Late Training**: High-quality, detailed digit generations with proper spatial structure
+- **Characteristics**: Convolutional architecture captures spatial relationships much better
+- **Training Time**: Slower than GAN/VAE due to 1000 diffusion steps per sample
+- **Note**: U-Net architecture should produce much clearer digits than fully-connected version
+
+### Flow Model Results:
+- **Exact Likelihood**: Can compute precise log probabilities (unlike GANs/VAEs)
+- **Invertible Generation**: Perfect reconstruction and generation capability
+- **Training**: Log likelihood should increase steadily, loss should decrease
+- **Quality**: Often produces clean, well-formed digits
+- **Advantages**: No approximation errors, can be used for anomaly detection
+
 ## Next Steps
 
 - Experiment with different datasets (CIFAR-10 for color images)
 - Try different GAN architectures (DCGAN with convolutional layers)
-- Implement VAEs for comparison
+- Implement convolutional versions of VAE and Diffusion models
 - Add evaluation metrics like FID or Inception Score
+- Try conditional generation (generate specific digits)
+- Experiment with different diffusion schedules (cosine, sigmoid)
+- Implement latent space interpolation for VAEs
+- Add attention mechanisms to diffusion models

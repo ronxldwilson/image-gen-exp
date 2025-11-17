@@ -32,7 +32,7 @@ hidden_size = 256     # Number of neurons in hidden layers
 image_size = 784      # 28*28 = 784 pixels per MNIST image
 num_epochs = 100      # How many times to go through the entire dataset
 batch_size = 100      # Number of images processed at once
-learning_rate = 0.0002  # Learning rate for Adam optimizer
+learning_rate = 0.002  # Learning rate for Adam optimizer
 
 # Create directory for generated images
 # exist_ok=True prevents error if directory already exists
